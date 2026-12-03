@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recurrent Neural Network Explained Simply</title>
+<meta name="description" content="A recurrent neural network remembers past inputs to read sequences. Learn how RNNs work, LSTM and GRU fixes, real-world uses, and practical training tips.">
+<link rel="canonical" href="https://yourdomain.com/recurrent-neural-network-explained">
+<meta property="og:title" content="Recurrent Neural Network Explained Simply">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Sora:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--surface:#ffffff;--ink:#16222f;--muted:#5a6978;--line:#d5dde5;--accent:#0b7a75;--accent-soft:#dcefee;--hot:#c8501f;--code:#f1f5f8;--codeink:#16222f}
+*{box-sizing:border-box}
+html{scroll-behavior:auto}
+body{margin:0;background:var(--bg);color:var(--ink);font:19px/1.7 Newsreader,Georgia,serif}
+a{color:var(--accent)}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.wrap{max-width:760px;margin:0 auto;padding:0 20px}
+header.hero{background:#fff;color:var(--ink);padding:56px 0 32px;border-bottom:1px solid var(--line)}
+.hero h1{font:700 clamp(2rem,6vw,3.2rem)/1.12 Sora,Arial,sans-serif;margin:0 0 16px;letter-spacing:-.02em}
+.hero p{margin:0;color:var(--muted);font-size:1.05rem}
+.hero .meta{margin-top:18px;font:600 .85rem Sora,Arial,sans-serif;color:var(--accent)}
+.hero svg{display:block;width:100%;height:auto;margin-top:32px}
+main{padding:36px 0 20px}
+h2{font:700 1.65rem/1.25 Sora,Arial,sans-serif;margin:2.4em 0 .6em;padding-top:.4em;border-top:3px solid var(--accent);letter-spacing:-.01em}
+h3{font:600 1.15rem/1.3 Sora,Arial,sans-serif;margin:1.8em 0 .4em;color:var(--accent)}
+p{margin:0 0 1em}
+.lede{font-size:1.25rem;line-height:1.6}
+nav.toc,.box,details.seo{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px 24px;margin:1.6em 0}
+nav.toc h2{border:0;margin:0 0 .4em;padding:0;font-size:1.1rem}
+nav.toc ol{margin:0;padding-left:1.2em}
+.box{border-left:6px solid var(--hot)}
+.box strong{font-family:Sora,Arial,sans-serif}
+ul,ol{padding-left:1.3em;margin:0 0 1.2em}
+li{margin-bottom:.35em}
+table{width:100%;border-collapse:collapse;font-size:.95rem;margin:1em 0 1.6em;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);font-family:Sora,Arial,sans-serif;font-size:.85rem}
+.scroll{overflow-x:auto}
+code{font:.88em/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--accent-soft);padding:2px 6px;border-radius:4px}
+pre{border:1px solid var(--line);background:var(--code);color:var(--codeink);padding:18px 20px;border-radius:10px;overflow-x:auto;font:.85rem/1.55 ui-monospace,Menlo,Consolas,monospace;margin:1.2em 0}
+pre code{background:none;padding:0}
+.eq{background:var(--accent-soft);padding:14px 18px;border-radius:8px;font:1rem ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;margin:1em 0}
+figure{margin:1.8em 0}
+figure svg{display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:10px;padding:8px}
+.slot{border:2px dashed var(--accent);border-radius:10px;padding:26px 20px;text-align:center;color:var(--muted);background:var(--surface);font-size:.95rem}
+figcaption{font-size:.9rem;color:var(--muted);margin-top:8px}
+details.faq{border-bottom:1px solid var(--line);padding:14px 0}
+details.faq summary{cursor:pointer;font:600 1.05rem Sora,Arial,sans-serif}
+details.faq p{margin:.7em 0 0;color:var(--muted)}
+details.seo summary{cursor:pointer;font:600 1rem Sora,Arial,sans-serif}
+details.seo{font-size:.95rem;line-height:1.55}
+.cta{background:var(--accent-soft);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:30px 28px;margin:2.4em 0}
+.cta h2{border:0;margin:0 0 .4em;padding:0;color:var(--ink)}
+.cta p{color:var(--muted)}
+.cta a.btn{display:inline-block;background:var(--hot);color:#fff;text-decoration:none;font:700 1rem Sora,Arial,sans-serif;padding:12px 22px;border-radius:8px;margin:6px 10px 0 0}
+.cta a.btn.alt{background:transparent;border:2px solid var(--accent);color:var(--accent)}
+footer{padding:24px 0 48px;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+
+<header class="hero">
+<div class="wrap">
+<h1>Recurrent Neural Network </h1>
+<p>How a recurrent neural network remembers what it just saw, why that matters for text, speech and time series, and how to use one well.</p>
+<div class="meta">AI &amp; Machine Learning &middot; 9 min read</div>
+<svg viewBox="0 0 720 190" role="img" aria-label="Diagram of a recurrent neural network unrolled over three time steps, with hidden states passing memory from left to right">
+<g fill="none" stroke="#0b7a75" stroke-width="2">
+<rect x="70" y="70" width="100" height="50" rx="8" fill="#dcefee"/>
+<rect x="310" y="70" width="100" height="50" rx="8" fill="#dcefee"/>
+<rect x="550" y="70" width="100" height="50" rx="8" fill="#dcefee"/>
+<path d="M120 170V122M360 170V122M600 170V122"/>
+<path d="M120 68V22M360 68V22M600 68V22"/>
+<path d="M172 95H308M412 95H548" stroke="#c8501f" stroke-width="3"/>
+<path d="M300 89l8 6-8 6M540 89l8 6-8 6" stroke="#c8501f"/>
+</g>
+<g fill="#16222f" font-family="Arial,sans-serif" font-size="15" text-anchor="middle">
+<text x="120" y="100">h(t-1)</text><text x="360" y="100">h(t)</text><text x="600" y="100">h(t+1)</text>
+<text x="120" y="186">x(t-1)</text><text x="360" y="186">x(t)</text><text x="600" y="186">x(t+1)</text>
+<text x="120" y="14">y(t-1)</text><text x="360" y="14">y(t)</text><text x="600" y="14">y(t+1)</text>
+<text x="240" y="82" fill="#c8501f">memory</text><text x="480" y="82" fill="#c8501f">memory</text>
+</g>
+</svg>
+</div>
+</header>
+
+<main class="wrap">
+
+<p class="lede">Why can your phone guess the next word you type, but a basic neural network cannot? Because language is a sequence, and order changes meaning. A recurrent neural network is built for exactly this: it carries a short-term memory from one step to the next. In this guide you will learn how an RNN works, why it forgets, how LSTM and GRU fix that, where it is used today, and how to train one without common mistakes.</p>
+
+<nav class="toc" aria-label="Table of contents">
+<h2>In this guide</h2>
+<ol>
+<li><a href="#what">What is a recurrent neural network?</a></li>
+<li><a href="#how">How an RNN works, step by step</a></li>
+<li><a href="#types">Types of RNN architectures</a></li>
+<li><a href="#vanishing">The vanishing gradient problem</a></li>
+<li><a href="#lstm">LSTM and GRU: smarter memory</a></li>
+<li><a href="#uses">Real-world uses</a></li>
+<li><a href="#vs">RNN vs Transformer</a></li>
+<li><a href="#tips">Practical training tips</a></li>
+<li><a href="#code">A minimal code example</a></li>
+<li><a href="#faq">FAQ</a></li>
+</ol>
+</nav>
+
+<h2 id="what">What is a recurrent neural network?</h2>
+<p>A recurrent neural network (RNN) is a type of neural network designed for sequence modeling. It reads data one step at a time and keeps a hidden state, a small vector that summarizes what it has seen so far.</p>
+<p>A standard feed-forward network treats every input as unrelated to the last. A recurrent neural network feeds its own output back in as part of the next input. That loop is the &ldquo;recurrent&rdquo; part.</p>
+
+<div class="box"><strong>An everyday analogy.</strong> Imagine reading a mystery novel with one sticky note. After each sentence you rewrite the note: who the suspect is, what the clue was. You never reread earlier pages; you only trust the note. That sticky note is the hidden state of a recurrent neural network. When I first trained one on song lyrics, it was this &ldquo;note&rdquo; idea that finally made the math click for me.</div>
+
+<h3>Where sequences show up</h3>
+<ul>
+<li>Text and speech (words and sounds in order)</li>
+<li>Stock prices, sensor readings and weather (time series)</li>
+<li>Music notes and video frames</li>
+<li>DNA and protein strings</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 720 240" role="img" aria-label="Comparison of a feed-forward network and a recurrent neural network with a feedback loop on the hidden layer"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#16222f"/></marker></defs><g font-family="Arial,sans-serif" font-size="15" fill="#16222f">
+<text x="170" y="30" text-anchor="middle" font-weight="700">Feed-forward network</text>
+<text x="550" y="30" text-anchor="middle" font-weight="700">Recurrent neural network</text>
+<rect x="20" y="110" width="90" height="50" rx="8" fill="#dcefee" stroke="#0b7a75" stroke-width="2"/><text x="65.0" y="140.0" text-anchor="middle">Input</text><rect x="135" y="110" width="90" height="50" rx="8" fill="#dcefee" stroke="#0b7a75" stroke-width="2"/><text x="180.0" y="140.0" text-anchor="middle">Hidden</text><rect x="250" y="110" width="90" height="50" rx="8" fill="#dcefee" stroke="#0b7a75" stroke-width="2"/><text x="295.0" y="140.0" text-anchor="middle">Output</text>
+<line x1="110" y1="135" x2="133" y2="135" stroke="#16222f" stroke-width="2" marker-end="url(#a)"/><line x1="225" y1="135" x2="248" y2="135" stroke="#16222f" stroke-width="2" marker-end="url(#a)"/>
+<text x="170" y="205" text-anchor="middle" fill="#5a6978">Each input is handled alone</text>
+<rect x="400" y="110" width="90" height="50" rx="8" fill="#dcefee" stroke="#0b7a75" stroke-width="2"/><text x="445.0" y="140.0" text-anchor="middle">Input</text><rect x="515" y="110" width="90" height="50" rx="8" fill="#fbe6dc" stroke="#c8501f" stroke-width="2"/><text x="560.0" y="140.0" text-anchor="middle">Hidden</text><rect x="630" y="110" width="90" height="50" rx="8" fill="#dcefee" stroke="#0b7a75" stroke-width="2"/><text x="675.0" y="140.0" text-anchor="middle">Output</text>
+<line x1="490" y1="135" x2="513" y2="135" stroke="#16222f" stroke-width="2" marker-end="url(#a)"/><line x1="605" y1="135" x2="628" y2="135" stroke="#16222f" stroke-width="2" marker-end="url(#a)"/>
+<path d="M535 108C535 50 585 50 585 106" fill="none" stroke="#c8501f" stroke-width="2.5" marker-end="url(#a)"/>
+<text x="560" y="44" text-anchor="middle" fill="#c8501f">memory loop</text>
+<text x="550" y="205" text-anchor="middle" fill="#5a6978">Past state feeds the next step</text>
+</g></svg>
+<figcaption>Figure 1. A feed-forward network vs a recurrent neural network.</figcaption>
+</figure>
+
+<h2 id="how">How an RNN works, step by step</h2>
+<p>At every time step, the network combines the new input with the previous hidden state. The same weights are reused at each step, which keeps the model small.</p>
+<div class="eq">h(t) = tanh( W_x &middot; x(t) + W_h &middot; h(t-1) + b )<br>y(t) = W_y &middot; h(t) + c</div>
+<ol>
+<li><strong>Start</strong> with an empty hidden state, usually all zeros.</li>
+<li><strong>Read</strong> the first input, such as a word turned into a vector.</li>
+<li><strong>Update</strong> the hidden state using the input and the old state.</li>
+<li><strong>Predict</strong> an output from the new hidden state, if needed.</li>
+<li><strong>Repeat</strong> for every item in the sequence.</li>
+<li><strong>Learn</strong> using backpropagation through time (BPTT), which unrolls the loop and adjusts the shared weights.</li>
+</ol>
+<p>The diagram at the top of this page shows the &ldquo;unrolled&rdquo; view: one cell copied across time, with memory flowing left to right.</p>
+
+<h2 id="types">Types of RNN architectures</h2>
+<p>The same idea can be wired in several ways, depending on the task.</p>
+<div class="scroll"><table>
+<thead><tr><th>Type</th><th>Input &rarr; Output</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td>One-to-many</td><td>Single input, sequence out</td><td>Image captioning</td></tr>
+<tr><td>Many-to-one</td><td>Sequence in, single output</td><td>Sentiment analysis</td></tr>
+<tr><td>Many-to-many (aligned)</td><td>Output at every step</td><td>Part-of-speech tagging</td></tr>
+<tr><td>Many-to-many (encoder-decoder)</td><td>Sequence in, new sequence out</td><td>Machine translation</td></tr>
+</tbody></table></div>
+<p>Two useful variants are the <strong>bidirectional RNN</strong>, which reads a sequence forward and backward, and the <strong>stacked RNN</strong>, which layers several recurrent layers for more capacity.</p>
+
+<h2 id="vanishing">The vanishing gradient problem</h2>
+<p>A plain recurrent neural network struggles with long sequences. During BPTT, the learning signal is multiplied many times as it travels back through time. If those factors are smaller than one, the signal shrinks toward zero. This is the vanishing gradient problem.</p>
+<p>The result: the network learns from the last few steps but forgets what happened 50 or 100 steps ago. The opposite issue, exploding gradients, makes training unstable.</p>
+<ul>
+<li><strong>Vanishing:</strong> early inputs stop influencing learning.</li>
+<li><strong>Exploding:</strong> weights swing wildly and loss becomes NaN.</li>
+</ul>
+
+<figure>
+<svg viewBox="0 0 720 250" role="img" aria-label="Bar chart showing the learning signal shrinking as it travels back through time steps in a simple RNN">
+<g font-family="Arial,sans-serif" font-size="14" fill="#16222f"><rect x="60" y="40" width="40" height="150" rx="4" fill="#0b7a75"/><rect x="116" y="82" width="40" height="108" rx="4" fill="#0b7a75"/><rect x="172" y="112" width="40" height="78" rx="4" fill="#0b7a75"/><rect x="228" y="134" width="40" height="56" rx="4" fill="#9fcfcb"/><rect x="284" y="150" width="40" height="40" rx="4" fill="#9fcfcb"/><rect x="340" y="161" width="40" height="29" rx="4" fill="#9fcfcb"/><rect x="396" y="169" width="40" height="21" rx="4" fill="#9fcfcb"/><rect x="452" y="175" width="40" height="15" rx="4" fill="#9fcfcb"/><rect x="508" y="179" width="40" height="11" rx="4" fill="#9fcfcb"/><rect x="564" y="182" width="40" height="8" rx="4" fill="#9fcfcb"/><rect x="620" y="184" width="40" height="6" rx="4" fill="#9fcfcb"/>
+<line x1="50" y1="190" x2="690" y2="190" stroke="#5a6978" stroke-width="2"/>
+<text x="60" y="212">Recent step</text><text x="690" y="212" text-anchor="end">Distant step</text>
+<text x="60" y="30" font-weight="700">Learning signal strength</text>
+<text x="360" y="240" text-anchor="middle" fill="#5a6978">Going back through time, the signal fades toward zero</text>
+</g></svg>
+<figcaption>Figure 2. The vanishing gradient problem, shown as a fading signal (illustrative).</figcaption>
+</figure>
+
+<h2 id="lstm">LSTM and GRU: smarter memory</h2>
+<h3>Long Short-Term Memory (LSTM)</h3>
+<p>The LSTM, introduced in 1997 by Hochreiter and Schmidhuber, adds a separate cell state and three gates. They decide what to forget, what to store and what to output. Because the cell state changes gently, gradients survive much longer.</p>
+<h3>Gated Recurrent Unit (GRU)</h3>
+<p>The GRU, proposed in 2014, merges some of these parts into two gates. It has fewer parameters, trains faster and often matches LSTM accuracy on smaller datasets.</p>
+<div class="scroll"><table>
+<thead><tr><th></th><th>Simple RNN</th><th>LSTM</th><th>GRU</th></tr></thead>
+<tbody>
+<tr><td>Gates</td><td>0</td><td>3</td><td>2</td></tr>
+<tr><td>Long memory</td><td>Weak</td><td>Strong</td><td>Strong</td></tr>
+<tr><td>Speed</td><td>Fastest</td><td>Slowest</td><td>Middle</td></tr>
+<tr><td>Best for</td><td>Short, simple patterns</td><td>Long, complex sequences</td><td>Medium data, fast tests</td></tr>
+</tbody></table></div>
+<figure>
+<svg viewBox="0 0 720 310" role="img" aria-label="Diagram of an LSTM cell showing the forget, input and output gates and the cell state line"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#16222f"/></marker></defs><g font-family="Arial,sans-serif" font-size="15" fill="#16222f">
+<rect x="110" y="40" width="500" height="215" rx="14" fill="#f1f5f8" stroke="#d5dde5" stroke-width="2"/>
+<line x1="30" y1="72" x2="700" y2="72" stroke="#0b7a75" stroke-width="2" marker-end="url(#a)"/>
+<text x="60" y="58" fill="#0b7a75" font-weight="700">cell state c(t-1)</text><text x="560" y="58" fill="#0b7a75" font-weight="700">c(t)</text>
+<circle cx="235" cy="72" r="12" fill="#fff" stroke="#16222f" stroke-width="2"/><text x="235" y="77" text-anchor="middle">×</text>
+<circle cx="375" cy="72" r="12" fill="#fff" stroke="#16222f" stroke-width="2"/><text x="375" y="77" text-anchor="middle">+</text>
+<rect x="190" y="130" width="90" height="46" rx="8" fill="#dcefee" stroke="#0b7a75" stroke-width="2"/><text x="235.0" y="158.0" text-anchor="middle">Forget</text><rect x="330" y="130" width="90" height="46" rx="8" fill="#dcefee" stroke="#0b7a75" stroke-width="2"/><text x="375.0" y="158.0" text-anchor="middle">Input</text><rect x="470" y="130" width="90" height="46" rx="8" fill="#dcefee" stroke="#0b7a75" stroke-width="2"/><text x="515.0" y="158.0" text-anchor="middle">Output</text>
+<line x1="235" y1="130" x2="235" y2="86" stroke="#16222f" stroke-width="2" marker-end="url(#a)"/>
+<line x1="375" y1="130" x2="375" y2="86" stroke="#16222f" stroke-width="2" marker-end="url(#a)"/>
+<line x1="60" y1="280" x2="650" y2="280" stroke="#5a6978" stroke-width="2"/>
+<text x="360" y="300" text-anchor="middle" fill="#5a6978">inputs: h(t-1) and x(t)</text>
+<line x1="235" y1="280" x2="235" y2="178" stroke="#5a6978" stroke-width="2" marker-end="url(#a)"/>
+<line x1="375" y1="280" x2="375" y2="178" stroke="#5a6978" stroke-width="2" marker-end="url(#a)"/>
+<line x1="515" y1="280" x2="515" y2="178" stroke="#5a6978" stroke-width="2" marker-end="url(#a)"/>
+<line x1="560" y1="153" x2="700" y2="153" stroke="#c8501f" stroke-width="2" marker-end="url(#a)"/><text x="660" y="140" fill="#c8501f" font-weight="700">h(t)</text>
+</g></svg>
+<figcaption>Figure 3. An LSTM cell: the gates decide what to forget, store and output.</figcaption>
+</figure>
+
+<h2 id="uses">Real-world uses of a recurrent neural network</h2>
+<ul>
+<li><strong>Speech recognition:</strong> turning audio frames into text.</li>
+<li><strong>Language modeling and autocomplete:</strong> predicting the next word or character.</li>
+<li><strong>Machine translation:</strong> early neural translation systems used LSTM encoder-decoders.</li>
+<li><strong>Time-series forecasting:</strong> demand, energy load, sensor anomalies.</li>
+<li><strong>Music and text generation:</strong> sampling one note or character at a time.</li>
+<li><strong>Healthcare signals:</strong> ECG and EEG pattern detection.</li>
+</ul>
+<p><em>Fact check note:</em> adoption figures and benchmark results change often. Verify any statistic against current papers or documentation before you cite it.</p>
+
+<h2 id="vs">RNN vs Transformer: which should you choose?</h2>
+<p>Since the 2017 paper &ldquo;Attention Is All You Need,&rdquo; Transformers have replaced RNNs in most large language tasks. They process all positions in parallel and handle long context better.</p>
+<p>Yet an RNN is still a smart pick in some cases:</p>
+<ul>
+<li>Small datasets or limited compute</li>
+<li>Streaming data that must be processed one step at a time</li>
+<li>Edge devices with tight memory limits</li>
+<li>Simple forecasting where a light model is enough</li>
+</ul>
+
+<h2 id="tips">Practical training tips</h2>
+<ol>
+<li><strong>Start with a GRU or LSTM.</strong> Use a plain RNN only for short sequences or teaching.</li>
+<li><strong>Clip gradients.</strong> A threshold near 1.0 to 5.0 is a common starting range, which prevents exploding gradients.</li>
+<li><strong>Normalize inputs.</strong> Scale numeric series to a similar range before training.</li>
+<li><strong>Pad and mask sequences.</strong> Make batches equal length, and tell the model to ignore padding.</li>
+<li><strong>Use dropout carefully.</strong> Apply recurrent dropout or dropout between layers, not naively inside the loop.</li>
+<li><strong>Begin small.</strong> One layer with 64 units is a good baseline. Add size only if validation loss improves.</li>
+<li><strong>Watch validation loss.</strong> Use early stopping to avoid overfitting.</li>
+</ol>
+
+<h2 id="code">A minimal code example</h2>
+<p>This Keras model classifies text sentiment with an LSTM. Swap <code>LSTM</code> for <code>GRU</code> to compare.</p>
+<pre><code>from tensorflow.keras import layers, models
+
+model = models.Sequential([
+    layers.Embedding(input_dim=10000, output_dim=64),
+    layers.LSTM(64),
+    layers.Dense(1, activation="sigmoid"),
+])
+model.compile(optimizer="adam",
+              loss="binary_crossentropy",
+              metrics=["accuracy"])
+model.fit(x_train, y_train, epochs=3, validation_split=0.2)</code></pre>
+<figure>
+<svg viewBox="0 0 720 270" role="img" aria-label="Line chart of training and validation loss for an LSTM model over three epochs, both decreasing">
+<g font-family="Arial,sans-serif" font-size="14" fill="#16222f">
+<line x1="70" y1="30" x2="70" y2="210" stroke="#5a6978" stroke-width="2"/><line x1="70" y1="210" x2="680" y2="210" stroke="#5a6978" stroke-width="2"/>
+<g stroke="#d5dde5"><line x1="70" y1="70" x2="680" y2="70"/><line x1="70" y1="130" x2="680" y2="130"/></g>
+<text x="60" y="214" text-anchor="end">0.0</text><text x="60" y="134" text-anchor="end">0.4</text><text x="60" y="74" text-anchor="end">0.7</text>
+<text x="130" y="232" text-anchor="middle">Epoch 1</text><text x="375" y="232" text-anchor="middle">Epoch 2</text><text x="620" y="232" text-anchor="middle">Epoch 3</text>
+<polyline points="130,72 375,120 620,146" fill="none" stroke="#0b7a75" stroke-width="3"/>
+<polyline points="130,86 375,110 620,116" fill="none" stroke="#c8501f" stroke-width="3" stroke-dasharray="8 5"/>
+<g fill="#0b7a75"><circle cx="130" cy="72" r="5"/><circle cx="375" cy="120" r="5"/><circle cx="620" cy="146" r="5"/></g>
+<g fill="#c8501f"><circle cx="130" cy="86" r="5"/><circle cx="375" cy="110" r="5"/><circle cx="620" cy="116" r="5"/></g>
+<text x="440" y="48" fill="#0b7a75" font-weight="700">Training loss</text><text x="560" y="48" fill="#c8501f" font-weight="700">Validation loss</text>
+<text x="20" y="22" fill="#5a6978">Loss</text>
+</g></svg>
+<figcaption>Figure 4. Illustrative curves only. Replace with a screenshot from your own run.</figcaption>
+</figure>
+
+<h2 id="faq">Frequently asked questions</h2>
+<details class="faq"><summary>What is a recurrent neural network in simple words?</summary><p>It is a neural network with memory. It reads data in order and uses what it saw earlier to understand what comes next.</p></details>
+<details class="faq"><summary>What is the difference between RNN and LSTM?</summary><p>An LSTM is a type of RNN with gates and a cell state. It remembers information over much longer sequences than a simple RNN.</p></details>
+<details class="faq"><summary>Are RNNs still used in 2026?</summary><p>Yes, though less than before. Transformers dominate large language tasks, but RNNs, LSTMs and GRUs remain useful for streaming, small-data and low-power cases.</p></details>
+<details class="faq"><summary>What causes the vanishing gradient problem?</summary><p>Repeated multiplication of small values during backpropagation through time. The learning signal fades before it reaches early steps.</p></details>
+<details class="faq"><summary>Which is better, LSTM or GRU?</summary><p>Neither always wins. GRU is faster and lighter; LSTM can do better on longer, more complex sequences. Test both on your data.</p></details>
+
+<h2>Conclusion</h2>
+<p>A recurrent neural network gives a model memory by looping its hidden state through time. Plain RNNs forget over long spans, so LSTM and GRU add gates to keep what matters. Transformers lead on large tasks, yet RNNs still fit small, streaming and low-power jobs. Start with a GRU, clip gradients, and compare against a baseline.</p>
+
+
+</main>
+</body>
+</html>
